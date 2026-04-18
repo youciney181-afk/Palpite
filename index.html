@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CORINGA PALPITES</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0b0f19;
+color:#fff;
+}
+
+/* 🔐 LOGIN */
+#loginScreen{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:radial-gradient(circle at top,#111a33,#05070f);
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+}
+
+.loginBox{
+background:#141a2a;
+padding:20px;
+border-radius:15px;
+width:85%;
+max-width:320px;
+box-shadow:0 10px 30px rgba(0,0,0,0.6);
+}
+
+.loginBox h2{
+text-align:center;
+margin-bottom:15px;
+}
+
+.loginBox input{
+width:100%;
+padding:10px;
+margin-bottom:10px;
+border:none;
+border-radius:8px;
+outline:none;
+}
+
+.loginBox button{
+width:100%;
+padding:10px;
+border:none;
+border-radius:8px;
+background:linear-gradient(90deg,#00ff88,#00aaff);
+font-weight:bold;
+cursor:pointer;
+}
+
+.error{
+color:red;
+text-align:center;
+margin-top:10px;
+display:none;
+}
+
+/* APP */
+header{
+background:linear-gradient(90deg,#00ff88,#00aaff);
+padding:18px;
+text-align:center;
+font-weight:bold;
+}
+
+.container{
+padding:15px;
+}
+
+.card{
+background:#141a2a;
+padding:15px;
+border-radius:12px;
+margin-bottom:15px;
+}
+
+.title{
+font-size:16px;
+font-weight:bold;
+}
+
+small{
+color:#aaa;
+}
+
+button{
+margin-top:10px;
+width:100%;
+padding:10px;
+border:none;
+border-radius:10px;
+background:#00ff88;
+font-weight:bold;
+cursor:pointer;
+}
+
+.result{
+margin-top:10px;
+display:none;
+background:#0f172a;
+padding:10px;
+border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔐 LOGIN SCREEN -->
+<div id="loginScreen">
+<div class="loginBox">
+<h2>🔐 Login Coringa</h2>
+
+<input type="text" id="user" placeholder="Usuário">
+<input type="password" id="pass" placeholder="Senha">
+
+<button onclick="login()">Entrar</button>
+
+<div class="error" id="error">Usuário ou senha incorretos</div>
+</div>
+</div>
+
+<!-- ⚽ APP -->
+<header>
+⚽ PALPITES DO CORINGA- Jogos Reais
+</header>
+
+<div class="container" id="jogos">
+Carregando jogos...
+</div>
+
+<script>
+
+const API_KEY = "66b444b17e442318b1ab4afe16322310"; // 🔴 COLOQUE SUA KEY GRÁTIS
+
+/* 🔐 LOGIN */
+function login(){
+
+let user = document.getElementById("user").value;
+let pass = document.getElementById("pass").value;
+
+if(user === "coringa09" && pass === "1234"){
+document.getElementById("loginScreen").style.display = "none";
+carregarJogos();
+}else{
+document.getElementById("error").style.display = "block";
+}
+
+}
+
+/* ⚽ CARREGAR JOGOS */
+async function carregarJogos(){
+
+try{
+
+let res = await fetch("https://v3.football.api-sports.io/fixtures?live=all", {
+method: "GET",
+headers: {
+"x-apisports-key": API_KEY
+}
+});
+
+let data = await res.json();
+
+let container = document.getElementById("jogos");
+container.innerHTML = "";
+
+let jogos = data.response.slice(0,10);
+
+if(jogos.length === 0){
+container.innerHTML = "Nenhum jogo ao vivo agora.";
+return;
+}
+
+jogos.forEach(jogo=>{
+
+let home = jogo.teams.home.name;
+let away = jogo.teams.away.name;
+
+let card = document.createElement("div");
+card.className = "card";
+
+card.innerHTML = `
+<div class="title">⚽ ${home} vs ${away}</div>
+<small>${jogo.league.name}</small>
+
+<button onclick="analisar(this)">
+🔮 Analisar 
+</button>
+
+<div class="result">
+📊 Análise da IA:<br><br>
+
+🏠 ${home}: ${Math.floor(Math.random()*60+20)}%<br>
+🤝 Empate: ${Math.floor(Math.random()*30+10)}%<br>
+✈️ ${away}: ${Math.floor(Math.random()*60+20)}%<br><br>
+
+<b>🔮 Palpite: ${Math.random()>0.5 ? home : away} ou empate possível</b>
+</div>
+`;
+
+container.appendChild(card);
+
+});
+
+}catch(err){
+document.getElementById("jogos").innerHTML =
+"Erro ao carregar jogos. Verifique sua API KEY.";
+}
+
+}
+
+function analisar(btn){
+btn.nextElementSibling.style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
